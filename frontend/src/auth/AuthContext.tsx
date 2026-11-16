@@ -36,9 +36,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const client = supabase;
 
     let active = true;
+    let authEventVersion = 0;
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((event, nextSession) => {
+      authEventVersion += 1;
       if (active) {
         setSession(nextSession);
         setLoading(false);
@@ -66,7 +68,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     void client.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      if (!error) setSession(data.session);
+      // An auth event can arrive while this initial read is in flight (notably
+      // when completing an OAuth redirect). Never let that older read replace
+      // the newer session state delivered by onAuthStateChange.
+      if (!error && authEventVersion === 0) setSession(data.session);
       setLoading(false);
     });
 
