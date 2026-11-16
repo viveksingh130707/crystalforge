@@ -154,6 +154,11 @@ function App() {
               {label}
             </NavLink>
           ))}
+          {!authLoading && !user && (
+            <NavLink className="mobile-signin-link" to="/login">
+              Sign in
+            </NavLink>
+          )}
         </nav>
         <div className="nav-tools">
           {!authLoading && !user && <Link className="nav-signin" to="/login"><LogIn size={16} /> Sign in</Link>}
