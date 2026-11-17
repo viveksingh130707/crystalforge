@@ -26,18 +26,40 @@ export async function downloadReport(
   history_id: string | undefined,
   format: string,
 ) {
-  const { data, error } = await requireSupabase().auth.getSession();
+  const client = requireSupabase();
+  const { data, error } = await client.auth.getSession();
   if (error || !data.session?.access_token) throw new Error("Sign in to create a report.");
-  const r = await fetch("/api/reports", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${data.session.access_token}`,
-    },
-    body: JSON.stringify({ material_id, history_id, format }),
-  });
-  if (!r.ok) throw new Error("Report could not be generated.");
-  const url = URL.createObjectURL(await r.blob());
+  const request = (accessToken: string) =>
+    fetch("/api/reports", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ material_id, history_id, format }),
+    });
+
+  let response = await request(data.session.access_token);
+  if (response.status === 401) {
+    // A tab left open or suspended in the background can retain an expired
+    // access token. Refresh once and retry before asking the user to sign in.
+    const { data: refreshed, error: refreshError } = await client.auth.refreshSession();
+    if (!refreshError && refreshed.session?.access_token) {
+      response = await request(refreshed.session.access_token);
+    }
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    const detail = payload?.detail;
+    throw new Error(
+      typeof detail === "string"
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((item: any) => item.msg).join(" ")
+          : "Report could not be generated. Please try again.",
+    );
+  }
+  const url = URL.createObjectURL(await response.blob());
   const a = document.createElement("a");
   a.href = url;
   a.download = "crystalforge-report." + format;
