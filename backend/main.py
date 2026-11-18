@@ -509,24 +509,27 @@ async def assistant_chat(p: AssistantChat, auth=Depends(authenticated_user)):
             allow_nan=False,
         )
     )
-    transcript = "\n".join(
-        f"{'User' if message.role == 'user' else 'Assistant'}: {message.content.strip()}"
-        for message in p.messages
-    )
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+        raise HTTPException(503, "The assistant model is not configured correctly.")
     payload = {
-        "model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
-        "input": transcript,
-        "system_instruction": system_instruction,
-        "store": False,
-        "generation_config": {
-            "max_output_tokens": 700,
-            "thinking_level": "low",
+        "system_instruction": {"parts": [{"text": system_instruction}]},
+        "contents": [
+            {
+                "role": "model" if message.role == "assistant" else "user",
+                "parts": [{"text": message.content.strip()}],
+            }
+            for message in p.messages
+        ],
+        "generationConfig": {
+            "maxOutputTokens": 700,
+            "thinkingConfig": {"thinkingLevel": "low"},
         },
     }
     try:
         async with httpx.AsyncClient(timeout=35) as client:
             response = await client.post(
-                "https://generativelanguage.googleapis.com/v1beta/interactions",
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                 headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
                 json=payload,
             )
@@ -542,17 +545,23 @@ async def assistant_chat(p: AssistantChat, auth=Depends(authenticated_user)):
     if response.status_code == 429:
         raise HTTPException(429, "The assistant is busy. Please try again shortly.")
     if response.status_code >= 400:
-        logging.warning("Gemini assistant returned HTTP %s", response.status_code)
-        raise HTTPException(502, "The assistant could not answer right now.")
+        try:
+            provider_error = response.json().get("error", {}).get("message", "")
+        except (ValueError, AttributeError, TypeError):
+            provider_error = ""
+        logging.warning(
+            "Gemini assistant returned HTTP %s: %s",
+            response.status_code,
+            provider_error[:240],
+        )
+        raise HTTPException(502, "Gemini is temporarily unavailable. Please try again shortly.")
 
     try:
         data = response.json()
         answer = "\n".join(
             part.get("text", "")
-            for step in data.get("steps", [])
-            if step.get("type") == "model_output"
-            for part in step.get("content", [])
-            if part.get("type") == "text"
+            for candidate in data.get("candidates", [])[:1]
+            for part in candidate.get("content", {}).get("parts", [])
         ).strip()
     except (ValueError, AttributeError, TypeError):
         answer = ""
