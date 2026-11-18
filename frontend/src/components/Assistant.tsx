@@ -42,7 +42,7 @@ export default function Assistant({ hasCompare = false }: { hasCompare?: boolean
     try {
       const history = next.slice(1).slice(-10);
       const result = await askAssistant(history, materialId);
-      setMessages((current) => [...current, { role: "assistant", content: result.answer }].slice(-30));
+      setMessages((current) => [...current, { role: "assistant" as const, content: result.answer }].slice(-30));
     } catch (reason: any) {
       setError(reason?.message || "The assistant could not answer right now.");
     } finally {
