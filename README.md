@@ -25,6 +25,8 @@ Open **http://127.0.0.1:8000**. API documentation: **http://127.0.0.1:8000/docs*
 
 The trained model is included; training is not needed for the first run. First-time dependency installation requires internet access. For Supabase setup, see [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
+The in-app CrystalForge Assistant uses Gemini through the FastAPI backend. Set `GEMINI_API_KEY` in the project-root `.env` for local development and as a server-only environment variable on Render. Optionally set `GEMINI_MODEL`; the default is `gemini-3.8-flash`. Never add the Gemini key to a `VITE_` variable or commit a real key. Chat requests require a signed-in user, are not saved by CrystalForge, and are sent to Gemini to generate responses.
+
 ## Development
 
 Run FastAPI as above. In a second terminal:
@@ -48,6 +50,7 @@ Open the Vite URL printed in the terminal. Vite proxies `/api` to port 8000. To 
 - **History:** automatic persistence, open, rerun, compare catalog predictions and delete.
 - **Saved materials:** persistent bookmarks and editable research notes.
 - **Reports:** PDF and CSV downloads for catalog profiles and saved predictions.
+- **CrystalForge Assistant:** signed-in, context-aware Gemini chat for materials and model questions; conversations are sent to Gemini but not saved by CrystalForge.
 
 ## Scientific interpretation
 

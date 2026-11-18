@@ -25,6 +25,7 @@ const ModelInfo = lazy(() =>
 const Compare = lazy(() => import("./pages/Compare"));
 import History, { Saved, Reports } from "./pages/History";
 import { Context } from "./components/UI";
+import Assistant from "./components/Assistant";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { supabase } from "./services/supabase";
 import { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from "./pages/Auth";
@@ -268,6 +269,7 @@ function App() {
           Compare shortlist <span>{compare.length}/4</span>
         </Link>
       )}
+      <Assistant hasCompare={compare.length > 0 && location.pathname !== "/compare"} />
       </>
       )}
     </Context.Provider>
