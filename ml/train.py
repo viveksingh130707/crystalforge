@@ -110,7 +110,7 @@ def main():
         )
     )
     pred = pipe.predict(X[test])
-    overlap = int(df.groupby("framework_formula").data_split.nunique().gt(1).sum())
+    overlap = int(df.groupby("split_group_id").data_split.nunique().gt(1).sum())
     version = "cf-" + hashlib.sha256(path.read_bytes()).hexdigest()[:10]
     meta = {
         "version": version,
@@ -132,7 +132,7 @@ def main():
         "split_method": str(df.split_method.iloc[0]),
         "framework_overlap_count": overlap,
         "limitations": [
-            "Supplied split is grouped by battery ID, not by material framework. Related frameworks occur in both splits; scores do not establish performance on novel chemistry.",
+            "The deterministic split groups canonical framework compositions, so identical frameworks do not cross train and test. This is not external experimental validation and does not establish performance on synthesized or out-of-domain chemistry.",
             "Formula-based descriptors are recomputed consistently; supplied Magpie and historical prediction columns are not used.",
             "Prediction intervals are marginal, not guarantees for each ion or out-of-domain compound.",
             "Dataset provenance is user-supplied and has not been independently verified.",

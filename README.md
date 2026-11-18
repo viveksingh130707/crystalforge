@@ -1,6 +1,6 @@
 # CrystalForge
 
-A full-stack battery-material screening application built with React, TypeScript, Vite and FastAPI. It includes Supabase authentication and PostgreSQL-backed private account data, a trained voltage model, the supplied 6,185-record dataset, reference-based elemental economics, discovery ranking, comparison, and PDF/CSV reports.
+A full-stack battery-material screening application built with React, TypeScript, Vite and FastAPI. It includes Supabase authentication and PostgreSQL-backed private account data, a trained voltage model, a 6,660-row dataset spanning seven working ions, reference-based elemental economics, discovery ranking, comparison, and PDF/CSV reports. The dataset now includes 475 sodium voltage steps from Materials Project insertion-electrode records.
 
 ## Run on Windows (PowerShell)
 
@@ -69,11 +69,26 @@ python -m pytest tests -q
 
 Training recomputes consistent elemental composition descriptors; it does **not** ingest historical prediction columns, target-derived labels, split labels, cost or sustainability as input features. The supplied Magpie features are not mixed with a different live featurizer. The exact feature names are recorded in model metadata.
 
-The supplied battery-group split and fold IDs are used and checked for group crossing. Training folds 1–3 fit five candidates; fold 0 selects by validation MAE. Each model is refit on folds 0–3 for final evaluation. Fold 4 calibrates split-conformal absolute residual intervals; test data is not used in training, selection or calibration. No claim of hyperparameter-optimal models is made.
+Rows are grouped by canonicalized framework composition before a deterministic SHA-256 80/20 train/test assignment, so the same framework cannot appear on both sides. Five deterministic folds are assigned only within the training portion: folds 1–3 fit five candidates, fold 0 selects by validation MAE, and fold 4 calibrates split-conformal absolute residual intervals. Test data is not used in training, selection or calibration. No claim of hyperparameter-optimal models is made.
 
-**Selected:** Gradient Boosting. **Test MAE:** 0.530 V. **RMSE:** 0.897 V. **R²:** 0.664. **90% marginal interval radius:** approximately 0.993 V. Exact outputs: `reports/evaluation.json`.
+**Selected:** Gradient Boosting. **Framework-held-out test:** MAE 0.537 V, RMSE 0.810 V, R² 0.672. **90% marginal interval radius:** 1.294 V. On the Na-only portion of that holdout (97 voltage steps across 58 frameworks), MAE is 0.501 V, RMSE 0.692 V and R² 0.617. These Na target values are Materials Project computed data, not experimental measurements. Exact overall outputs: `reports/evaluation.json`.
 
-**Important limitation:** 433 framework formulas appear across the supplied train/test partitions. These scores describe the supplied battery-group holdout, not a chemically disjoint benchmark or proven performance on new chemical families. Intervals assume sufficiently exchangeable data and are not guarantees for individual compounds or underrepresented ions. The supplied source provenance has not been independently verified. Existing target values are not presented as experimentally verified measurements.
+**Important limitation:** The framework-grouped holdout is a more useful check for unseen frameworks, but it is still internal validation on a combined dataset, not proof of real-world performance on synthesized electrodes. The Na-only test subset is modest and uses computed Materials Project targets. Intervals assume sufficiently exchangeable data and are not guarantees for individual compounds or out-of-domain chemistry. Existing source provenance has not been independently verified.
+
+### Sodium data refresh
+
+The Na additions use the existing 177-column dataset schema and the same 132 Matminer Magpie composition descriptors as the original rows. One older Materials Project ID is absent from the current summary collection; symmetry and band gap are recovered from its Materials Project task structure, while unavailable formation energy is left blank. Historical DNN/SVR/KRR/Random Forest prediction columns are left blank for new records rather than filled with fabricated predictions; CrystalForge's current trained predictions live in the model artifacts.
+
+To refresh this data, install the optional data-preparation dependencies, set `MP_API_KEY` in the project-root `.env` file, and run:
+
+```powershell
+python -m pip install -r requirements-data.txt
+python scripts/fetch_mp_sodium.py
+python scripts/import_mp_sodium.py
+python -m ml.train
+```
+
+The API key is read only for retrieval and must not be committed. Staged API responses and the pre-import CSV backup are stored under the ignored `data/staging/` directory.
 
 ### Cost and sustainability
 
@@ -85,7 +100,7 @@ Ranking normalizes explicit criterion contributions and discloses its formula. M
 
 ### Actual crystal structures
 
-The supplied CSV includes Materials Project identifiers and URLs but **no CIF coordinates**. Therefore the application initially displays **Structure unavailable**, with source links and metadata. It never displays fabricated atoms.
+The dataset includes Materials Project identifiers and URLs. The backend fetches a verified structure on demand using the server-side `MP_API_KEY`, caches it locally as CIF, and uses the Materials Project tasks endpoint for legacy IDs missing from the summary endpoint. It never displays fabricated atoms. On Render, set `MP_API_KEY` as a private backend environment variable; for local use, set it in the project-root `.env` file.
 
 To enable a verified structure, obtain the correct discharged-state CIF from its source and save it as:
 

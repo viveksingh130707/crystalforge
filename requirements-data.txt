@@ -1,0 +1,4 @@
+# Optional dependencies for refreshing the Materials Project training data.
+# Install alongside the project requirements in a data-preparation environment.
+-r requirements.txt
+matminer==0.10.1

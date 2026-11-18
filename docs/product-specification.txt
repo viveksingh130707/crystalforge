@@ -494,7 +494,7 @@ Keep this page extremely clean.
 Inputs:
 
 Working Ion
-Li / Mg / Ca / Zn / Y / Al
+Li / Na / Mg / Ca / Zn / Y / Al
 
 Target Voltage
 Example:

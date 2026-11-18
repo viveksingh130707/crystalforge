@@ -122,11 +122,11 @@ export default function Home() {
               <span>material records</span>
             </div>
             <div>
-              <strong>06</strong>
-              <span>working ions · Li / Mg / Ca / Zn / Y / Al</span>
+              <strong>07</strong>
+              <span>working ions · Li / Na / Mg / Ca / Zn / Y / Al</span>
             </div>
             <div className="ion-row">
-              {["Li", "Mg", "Ca", "Zn", "Y", "Al"].map((x) => (
+              {["Li", "Na", "Mg", "Ca", "Zn", "Y", "Al"].map((x) => (
                 <span key={x}>{x}</span>
               ))}
             </div>

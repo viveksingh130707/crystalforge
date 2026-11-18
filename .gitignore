@@ -7,6 +7,7 @@ __pycache__/
 *.db
 .env
 reports/generated/
+data/staging/
 
 frontend/test-results/
 frontend/playwright-report/

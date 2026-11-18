@@ -117,7 +117,7 @@ export const fmt = (v: any, d = 2) =>
         maximumFractionDigits: d,
         minimumFractionDigits: d,
       });
-export const ions = ["Li", "Mg", "Ca", "Zn", "Y", "Al"];
+export const ions = ["Li", "Na", "Mg", "Ca", "Zn", "Y", "Al"];
 export const systems = [
   "Triclinic",
   "Monoclinic",

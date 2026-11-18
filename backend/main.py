@@ -26,7 +26,7 @@ from ml.feature_builder import IONS, SYSTEMS
 
 
 app = FastAPI(title="CrystalForge", version="1.0.0")
-Ion = Literal["Li", "Mg", "Ca", "Zn", "Y", "Al"]
+Ion = Literal["Li", "Na", "Mg", "Ca", "Zn", "Y", "Al"]
 
 
 def _json_default(value):
@@ -305,6 +305,44 @@ def structure(id: str):
             )
 
         structure_data = documents[0].get("structure") if documents else None
+        # Some legacy MP IDs used by insertion-electrode records have no current
+        # summary document. The MP tasks endpoint still serves their structure.
+        if not structure_data:
+            try:
+                task_response = httpx.get(
+                    "https://api.materialsproject.org/materials/tasks/",
+                    params={
+                        "task_ids": mp_id,
+                        "_fields": "task_id,structure",
+                        "_limit": 1,
+                    },
+                    headers={
+                        "X-API-KEY": api_key,
+                        "accept": "application/json",
+                    },
+                    timeout=30,
+                )
+                task_response.raise_for_status()
+                task_documents = task_response.json().get("data", [])
+                structure_data = (
+                    task_documents[0].get("structure") if task_documents else None
+                )
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code in (401, 403):
+                    raise HTTPException(
+                        503,
+                        "Materials Project rejected the API key. Check it and restart the backend.",
+                    )
+                raise HTTPException(
+                    502,
+                    f"Materials Project returned HTTP {exc.response.status_code}.",
+                )
+            except (httpx.RequestError, ValueError):
+                raise HTTPException(
+                    502,
+                    "Could not retrieve the legacy Materials Project structure.",
+                )
+
         if not structure_data:
             return {
                 "available": False,
