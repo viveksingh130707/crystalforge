@@ -509,7 +509,7 @@ async def assistant_chat(p: AssistantChat, auth=Depends(authenticated_user)):
             allow_nan=False,
         )
     )
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
         raise HTTPException(503, "The assistant model is not configured correctly.")
     payload = {
@@ -522,8 +522,8 @@ async def assistant_chat(p: AssistantChat, auth=Depends(authenticated_user)):
             for message in p.messages
         ],
         "generationConfig": {
-            "maxOutputTokens": 700,
-            "thinkingConfig": {"thinkingLevel": "low"},
+            "maxOutputTokens": 450,
+            "thinkingConfig": {"thinkingLevel": "minimal"},
         },
     }
     try:
