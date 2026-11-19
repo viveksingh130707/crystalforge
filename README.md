@@ -63,17 +63,16 @@ For novel formula inputs, dataset-only properties are unavailable rather than bo
 ### Model training
 
 ```powershell
-python -m ml.train
-python -m pytest tests -q
+python3 -m ml.train
 ```
 
 Training recomputes consistent elemental composition descriptors; it does **not** ingest historical prediction columns, target-derived labels, split labels, cost or sustainability as input features. The supplied Magpie features are not mixed with a different live featurizer. The exact feature names are recorded in model metadata.
 
-Rows are grouped by canonicalized framework composition before a deterministic SHA-256 80/20 train/test assignment, so the same framework cannot appear on both sides. Five deterministic folds are assigned only within the training portion: folds 1–3 fit five candidates, fold 0 selects by validation MAE, and fold 4 calibrates split-conformal absolute residual intervals. Test data is not used in training, selection or calibration. No claim of hyperparameter-optimal models is made.
+By default, rows are grouped by `battery_id` and assigned to an 80/20 train/test split with a fixed random seed. Five group folds are assigned within the training portion: folds 1–3 fit candidates, fold 0 selects by validation MAE, and fold 4 calibrates split-conformal absolute-residual intervals. Test data is not used in training, selection or calibration. This evaluates unseen battery records, but related framework formulas can occur in both partitions.
 
-**Selected:** Gradient Boosting. **Framework-held-out test:** MAE 0.537 V, RMSE 0.810 V, R² 0.672. **90% marginal interval radius:** 1.294 V. On the Na-only portion of that holdout (97 voltage steps across 58 frameworks), MAE is 0.501 V, RMSE 0.692 V and R² 0.617. These Na target values are Materials Project computed data, not experimental measurements. Exact overall outputs: `reports/evaluation.json`.
+**Selected:** Gradient Boosting. **Battery-ID test:** MAE 0.496 V, RMSE 0.771 V, R² 0.735. The test contains 460 framework formulas that also occur in training, so these scores do not establish accuracy on entirely unseen chemistry families. The previous stricter framework-heldout evaluation is retained in `reports/evaluation_framework.json`: MAE 0.537 V, RMSE 0.810 V, R² 0.672. Its Na-only holdout (97 voltage steps across 58 frameworks) has MAE 0.501 V, RMSE 0.692 V and R² 0.617. These Na target values are Materials Project computed data, not experimental measurements. The active battery-ID model report is `reports/evaluation.json`.
 
-**Important limitation:** The framework-grouped holdout is a more useful check for unseen frameworks, but it is still internal validation on a combined dataset, not proof of real-world performance on synthesized electrodes. The Na-only test subset is modest and uses computed Materials Project targets. Intervals assume sufficiently exchangeable data and are not guarantees for individual compounds or out-of-domain chemistry. Existing source provenance has not been independently verified.
+For the stricter unseen-framework benchmark, run `python3 -m ml.train --split-strategy framework`. That split keeps matching framework compositions out of both partitions. Both evaluations are internal validation on computed dataset targets, not proof of performance on synthesized electrodes. Conformal intervals do not guarantee accuracy for individual compounds or out-of-domain chemistry; source provenance has not been independently verified.
 
 ### Sodium data refresh
 
