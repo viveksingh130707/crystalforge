@@ -1589,7 +1589,11 @@ li {
     border-top: 1px solid var(--line);
   }
   .nav-tools .nav-signin {
-    display: none;
+    display: inline-flex;
+    padding: 7px 9px;
+    font-size: 0.74rem;
+    gap: 4px;
+    white-space: nowrap;
   }
   .nav-tools {
     gap: 6px;
@@ -1883,6 +1887,11 @@ li {
   }
   .nav-tools {
     gap: 4px;
+  }
+  .nav-tools .nav-signin {
+    padding: 7px 6px;
+    font-size: 0.68rem;
+    gap: 3px;
   }
   .nav-tools .more-menu > .ghost {
     padding: 7px 4px;
