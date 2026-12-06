@@ -76,15 +76,15 @@ export default function MaterialDetails() {
     );
   return (
     <div className="container">
-      <Link className="breadcrumb" to="/materials">
-        Materials / {m.id}
+      <Link className="breadcrumb" to="/discover">
+        Discovery / {m.id}
       </Link>
       <Reveal>
         <Heading
           eyebrow={`${m.working_ion}-ION · ${m.crystal_system}`}
           title={m.formula}
           action={
-            <Link className="button" to={"/predict?id=" + id}>
+            <Link className="button" to={"/predict?formula=" + encodeURIComponent(m.formula)}>
               Run prediction
             </Link>
           }

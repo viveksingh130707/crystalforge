@@ -78,12 +78,8 @@ export function PredictionResult({ result: r }: { result: any }) {
 
 export default function Predict() {
   const [params] = useSearchParams();
-  const [mode, setMode] = useState(params.has("id") ? "catalog" : "formula");
-  const [id, setId] = useState(params.get("id") || "");
-  const [query, setQuery] = useState("");
-  const [matches, setMatches] = useState<any[]>([]);
   const [form, setForm] = useState<any>({
-    formula: "LiFePO4",
+    formula: params.get("formula") || "LiFePO4",
     working_ion: "Li",
     crystal_system: "Orthorhombic",
     space_group_number: 62,
@@ -95,26 +91,13 @@ export default function Predict() {
   const [saveWarning, setSaveWarning] = useState("");
   const { user } = useAuth();
 
-  async function searchCatalog(search = "") {
-    setError("");
-    try {
-      const data = await api(
-        "/materials?q=" + encodeURIComponent(search) + "&page_size=50",
-      );
-      setMatches(data.items);
-    } catch (e: any) {
-      setError(e.message);
-      setMatches([]);
-    }
-  }
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     setSaveWarning("");
     try {
-      const inputs = mode === "catalog" ? { material_id: id } : form;
+      const inputs = form;
       const r = await api("/predict", inputs);
       if (user) {
         try {
@@ -146,67 +129,6 @@ export default function Predict() {
       </Reveal>
       <div className="workspace-grid">
         <form className="panel input-panel" onSubmit={submit}>
-          <div className="segmented">
-            <button
-              type="button"
-              className={mode === "formula" ? "active" : ""}
-              onClick={() => setMode("formula")}
-            >
-              Enter formula
-            </button>
-            <button
-              type="button"
-              className={mode === "catalog" ? "active" : ""}
-              onClick={() => {
-                setMode("catalog");
-                setQuery("");
-                searchCatalog("");
-              }}
-            >
-              From catalog
-            </button>
-          </div>
-
-          {mode === "catalog" ? (
-            <>
-              <label>
-                Find a material
-                <input
-                  placeholder="Formula or material ID"
-                  value={query}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setQuery(value);
-                    setId("");
-                    searchCatalog(value);
-                  }}
-                />
-              </label>
-              <label>
-                Catalog record
-                <select
-                  required
-                  value={id}
-                  onChange={(e) => setId(e.target.value)}
-                >
-                  <option value="">Select a material</option>
-                  {id && !matches.some((m) => m.id === id) && (
-                    <option value={id}>{id}</option>
-                  )}
-                  {matches.map((m: any) => (
-                    <option value={m.id} key={m.id}>
-                      {m.formula} · {m.working_ion} · {m.id}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <p className="muted">
-                Retrieves the record’s exact descriptors. Individual catalog
-                predictions are not independent test results.
-              </p>
-            </>
-          ) : (
-            <>
               <label>
                 Material formula
                 <input
@@ -281,8 +203,6 @@ export default function Predict() {
                   Structural validity is not established by this prediction.
                 </p>
               </details>
-            </>
-          )}
 
           <button className="button full" disabled={busy}>
             {busy

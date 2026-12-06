@@ -53,8 +53,8 @@ export default function Compare() {
             {id} · Remove
           </button>
         ))}
-        <Link className="button outline small" to="/materials">
-          Add materials
+        <Link className="button outline small" to="/discover">
+          Explore candidates
         </Link>
       </div>
       <State error={error} />
@@ -62,7 +62,7 @@ export default function Compare() {
         <div className="empty panel">
           <h2>Your comparison starts with two.</h2>
           <p>
-            Select Compare on materials in the catalog or discovery results.
+            Select Compare on candidates in Discovery.
           </p>
         </div>
       ) : (

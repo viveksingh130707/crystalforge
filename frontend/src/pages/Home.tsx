@@ -28,9 +28,6 @@ export default function Home() {
               <Link className="button" to="/discover">
                 Start exploring
               </Link>
-              <Link className="button outline" to="/materials">
-                View materials
-              </Link>
             </div>
           </Reveal>
           <div className="hero-foot">
@@ -69,7 +66,7 @@ export default function Home() {
               "02",
               "Material intelligence",
               "Explore electrochemical and structural properties with their original data provenance.",
-              "/materials",
+              "/discover",
             ],
             [
               Leaf,
@@ -83,7 +80,7 @@ export default function Home() {
               "04",
               "Crystal structure",
               "Inspect actual atomic structures when a source CIF is available.",
-              "/materials",
+              "/discover",
             ],
           ].map(([Icon, n, title, copy, to]: any) => (
             <Reveal key={n}>

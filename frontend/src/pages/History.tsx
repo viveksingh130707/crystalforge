@@ -153,8 +153,8 @@ export function Saved() {
       {data?.length === 0 && (
         <div className="empty panel">
           <h3>No saved materials.</h3>
-          <Link to="/materials" className="button">
-            Explore materials
+          <Link to="/discover" className="button">
+            Explore candidates
           </Link>
         </div>
       )}

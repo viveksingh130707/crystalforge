@@ -16,7 +16,6 @@ import { Hexagon, Menu, X, Layers, ChevronDown, Sun, Moon, LogIn } from "lucide-
 import Home from "./pages/Home";
 import Predict from "./pages/Predict";
 import Discovery from "./pages/Discovery";
-import Materials from "./pages/Materials";
 import MaterialDetails from "./pages/MaterialDetails";
 const Analytics = lazy(() => import("./pages/Analytics"));
 const ModelInfo = lazy(() =>
@@ -147,7 +146,6 @@ function App() {
             ["/", "Home"],
             ["/predict", "Predict Material"],
             ["/discover", "Discovery Studio"],
-            ["/materials", "Materials"],
             ["/analytics", "Analytics"],
             ["/history", "History"],
           ].map(([to, label]) => (
@@ -219,7 +217,7 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/predict" element={<Predict />} />
             <Route path="/discover" element={<Discovery />} />
-            <Route path="/materials" element={<Materials />} />
+            <Route path="/materials" element={<Navigate to="/discover" replace />} />
             <Route path="/materials/:id" element={<MaterialDetails />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/model" element={<ModelInfo />} />
