@@ -146,13 +146,11 @@ export default function MaterialDetails() {
               label="Gravimetric capacity"
               value={m.capacity_grav}
               unit="mAh/g"
-              kind="Dataset-derived"
             />
             <Metric
               label="Volumetric capacity"
               value={m.capacity_vol}
               unit="mAh/cm³"
-              kind="Dataset-derived"
             />
             <Metric
               label="Band gap"
@@ -189,13 +187,11 @@ export default function MaterialDetails() {
               label="Gravimetric capacity"
               value={m.capacity_grav}
               unit="mAh/g"
-              kind="Dataset-derived"
             />
             <Metric
               label="Volumetric capacity"
               value={m.capacity_vol}
               unit="mAh/cm³"
-              kind="Dataset-derived"
             />
             <Metric
               label="Formation energy"
