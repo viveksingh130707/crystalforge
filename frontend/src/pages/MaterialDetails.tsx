@@ -156,7 +156,6 @@ export default function MaterialDetails() {
               label="Band gap"
               value={m.band_gap}
               unit="eV"
-              kind="Dataset-derived"
             />
           </div>
           <section className="panel">

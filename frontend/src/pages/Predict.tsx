@@ -212,11 +212,6 @@ export default function Predict() {
                 : "Predict voltage"}
           </button>
           <State error={error} />
-          <p className="form-foot">
-            Formula-derived features. Evaluated regression.
-            <br />
-            No manually entered descriptors.
-          </p>
         </form>
 
         <div>
