@@ -261,7 +261,7 @@ function App() {
           </button>
         </div>
       )}
-      <Assistant hasCompare={compare.length > 0 && location.pathname !== "/compare"} />
+      <Assistant />
       </>
       )}
     </Context.Provider>

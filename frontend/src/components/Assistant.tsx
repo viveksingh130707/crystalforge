@@ -9,7 +9,7 @@ const greeting: AssistantMessage = {
   content: "Hi, I’m CrystalForge Assistant. Ask me about a material, a voltage prediction, or how the project works.",
 };
 
-export default function Assistant({ hasCompare = false }: { hasCompare?: boolean }) {
+export default function Assistant() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<AssistantMessage[]>([greeting]);
   const [draft, setDraft] = useState("");
@@ -59,7 +59,7 @@ export default function Assistant({ hasCompare = false }: { hasCompare?: boolean
     return (
       <button
         type="button"
-        className={`assistant-launcher${hasCompare ? " above-compare" : ""}`}
+        className="assistant-launcher"
         aria-label="Open CrystalForge Assistant"
         aria-haspopup="dialog"
         title="Ask CrystalForge"
@@ -71,7 +71,7 @@ export default function Assistant({ hasCompare = false }: { hasCompare?: boolean
   }
 
   return (
-    <section className={`assistant-panel${hasCompare ? " above-compare" : ""}`} role="dialog" aria-label="CrystalForge Assistant">
+    <section className="assistant-panel" role="dialog" aria-label="CrystalForge Assistant">
       <header className="assistant-header">
         <div className="assistant-heading-icon"><Sparkles size={18} /></div>
         <div className="assistant-heading-copy">

@@ -31,8 +31,7 @@ export default function Discovery() {
     <div className="container">
       <Reveal>
         <Heading eyebrow="DISCOVERY STUDIO" title="Find your next candidate.">
-          Set your research priorities. Screen existing materials with an
-          explainable ranking.
+          Set your research priorities.
         </Heading>
       </Reveal>
       <div className="workspace-grid">
@@ -200,16 +199,6 @@ export default function Discovery() {
                 <br />
                 starts with your priorities.
               </h2>
-              <p>
-                Screen the existing catalog by voltage, cost,
-                <br />
-                sustainability, capacity and stability.
-              </p>
-              <p className="muted">
-                This tool ranks known records.
-                <br />
-                It does not generate new compounds.
-              </p>
             </section>
           )}
         </div>
